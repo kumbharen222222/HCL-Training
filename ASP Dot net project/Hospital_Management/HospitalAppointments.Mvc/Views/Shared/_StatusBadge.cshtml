@@ -1,0 +1,12 @@
+@model AppointmentStatus
+@{
+    var icon = Model switch
+    {
+        AppointmentStatus.Booked => "bi-clock",
+        AppointmentStatus.Confirmed => "bi-check2-circle",
+        AppointmentStatus.Completed => "bi-patch-check-fill",
+        AppointmentStatus.Cancelled => "bi-x-circle",
+        _ => "bi-dot"
+    };
+}
+<span class="badge @Model.ToString().ToLower()"><i class="bi @icon"></i> @Model</span>

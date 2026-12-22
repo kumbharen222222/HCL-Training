@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Gateway/Gateway.csproj" />
+    <Project Path="src/Notification.Api/Notification.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/">
+    <Project Path="src/Contacts.Api/Contacts.Api.csproj" />
+    <Project Path="src/Tickets.Api/CatalogService.csproj" />
+  </Folder>
+  <Project Path="src/Auth.Api/Auth.Api.csproj" />
+</Solution>

@@ -1,0 +1,65 @@
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Hospital Appointments</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app-shell">
+        <header class="sidebar">
+            <a class="brand" asp-controller="Home" asp-action="Index">
+                <span class="brand-mark"><i class="bi bi-hospital"></i></span>
+                <span class="brand-text">
+                    <strong>Hospital Appointments</strong>
+                    <small>Clinic Desk</small>
+                </span>
+            </a>
+
+            <nav class="side-nav">
+                <a class="@(currentController == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-grid-1x2"></i><span>Dashboard</span>
+                </a>
+                <a class="@(currentController == "Doctors" ? "active" : "")" asp-controller="Doctors" asp-action="Index">
+                    <i class="bi bi-heart-pulse"></i><span>Doctors</span>
+                </a>
+                <a class="@(currentController == "Patients" ? "active" : "")" asp-controller="Patients" asp-action="Index">
+                    <i class="bi bi-people"></i><span>Patients</span>
+                </a>
+                <a class="@(currentController == "Appointments" && currentAction != "Book" ? "active" : "")" asp-controller="Appointments" asp-action="Index">
+                    <i class="bi bi-calendar2-check"></i><span>Appointments</span>
+                </a>
+                <a class="nav-cta @(currentController == "Appointments" && currentAction == "Book" ? "active" : "")" asp-controller="Appointments" asp-action="Book">
+                    <i class="bi bi-plus-circle"></i><span>+ Book appointment</span>
+                </a>
+            </nav>
+        </header>
+
+        <div class="content-area">
+            <main>
+                @if (TempData["Success"] is string ok)
+                {
+                    <div class="flash ok"><i class="bi bi-check-circle-fill"></i><span>@ok</span></div>
+                }
+                @if (TempData["Error"] is string err)
+                {
+                    <div class="flash err"><i class="bi bi-exclamation-triangle-fill"></i><span>@err</span></div>
+                }
+
+                @RenderBody()
+            </main>
+
+            <footer>Hospital Appointments · ASP.NET Core MVC · @DateTime.Now.Year</footer>
+        </div>
+    </div>
+</body>
+</html>

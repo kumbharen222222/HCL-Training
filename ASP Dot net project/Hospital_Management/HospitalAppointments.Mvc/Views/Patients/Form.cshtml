@@ -1,0 +1,39 @@
+@model PatientFormViewModel
+@{ ViewData["Title"] = Model.IsNew ? "Add patient" : "Edit patient"; }
+
+<div class="page-head">
+    <div>
+        <h1>@ViewData["Title"]</h1>
+        <p class="subtitle">@(Model.IsNew ? "Register a new patient" : "Update patient contact details")</p>
+    </div>
+</div>
+
+<div class="card form-card">
+    <form method="post" asp-action="@(Model.IsNew ? "Create" : "Edit")" asp-route-id="@(Model.IsNew ? null : Model.Id)">
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <input type="hidden" asp-for="Id" />
+
+        <div class="field">
+            <label asp-for="Name"></label>
+            <input asp-for="Name" placeholder="e.g. Meera Iyer" />
+            <span asp-validation-for="Name" class="field-error"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="Phone"></label>
+            <input asp-for="Phone" maxlength="10" placeholder="10-digit mobile number" />
+            <span asp-validation-for="Phone" class="field-error"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="Age"></label>
+            <input asp-for="Age" type="number" min="0" max="120" />
+            <span asp-validation-for="Age" class="field-error"></span>
+        </div>
+
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit">@(Model.IsNew ? "Add patient" : "Save changes")</button>
+            <a class="btn btn-ghost" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>
