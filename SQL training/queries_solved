@@ -1,0 +1,285 @@
+-- Create database customer_management;
+-- use customer_management;
+CREATE TABLE customer (     
+cust_id VARCHAR(5) PRIMARY KEY,
+f_name VARCHAR(50),     
+l_name VARCHAR(50),     
+area VARCHAR(10),     
+phone_no VARCHAR(10) ); 
+
+CREATE TABLE category (     
+category_id VARCHAR(5) PRIMARY KEY,     
+category_name VARCHAR(30) ); 
+
+CREATE TABLE product (     
+product_id VARCHAR(5) PRIMARY KEY,     
+product_name VARCHAR(50),     
+category_id VARCHAR(5),     
+price DECIMAL(8,2),     
+stock INT,     
+FOREIGN KEY (category_id) REFERENCES category(category_id) ); 
+
+CREATE TABLE orders (     
+order_id VARCHAR(5) PRIMARY KEY,     
+cust_id VARCHAR(5),     
+order_date DATE,     
+total_amount DECIMAL(10,2),     
+FOREIGN KEY (cust_id) REFERENCES customer(cust_id) ); 
+
+CREATE TABLE order_items (     
+order_item_id INT AUTO_INCREMENT PRIMARY KEY,     
+order_id VARCHAR(5),     
+product_id VARCHAR(5),     
+quantity INT,     
+price DECIMAL(8,2),     
+FOREIGN KEY (order_id) REFERENCES orders(order_id),     
+FOREIGN KEY (product_id) REFERENCES product(product_id) ); 
+
+CREATE TABLE invoice (     
+inv_no VARCHAR(5) PRIMARY KEY,     
+order_id VARCHAR(5),     
+inv_date DATE,     
+amount DECIMAL(10,2),     
+FOREIGN KEY (order_id) REFERENCES orders(order_id) 
+); 
+
+CREATE TABLE payment ( 
+payment_id VARCHAR(5) PRIMARY KEY, 
+inv_no VARCHAR(5), 
+payment_date DATE, 
+payment_mode VARCHAR(20), 
+payment_status VARCHAR(15), 
+FOREIGN KEY (inv_no) REFERENCES invoice(inv_no) ); 
+
+
+
+
+
+-- 1. CUSTOMER Table Data
+INSERT INTO customer VALUES ('C01','Rajesh','Sharma','DA','9876543210');
+INSERT INTO customer VALUES ('C02','Priya','Patil','MU','9876543211');
+INSERT INTO customer VALUES ('C03','Pooja','Verma','GH','9876543212');
+INSERT INTO customer VALUES ('C04','Amit','Joshi','PA','9876543213');
+INSERT INTO customer VALUES ('C05','Pankaj','Singh','JA','9876543214');
+INSERT INTO customer VALUES ('C06','Sneha','Patel','RA','9876543215');
+INSERT INTO customer VALUES ('C07','Neha','Gupta','DA','9876543216');
+INSERT INTO customer VALUES ('C08','Rohan','Kulkarni','GH','9876543217');
+INSERT INTO customer VALUES ('C09','Kiran','Mehta','MU','9876543218');
+INSERT INTO customer VALUES ('C10','Vikas','Mishra','KA','9876543219');
+
+-- 2. CATEGORY Table Data
+INSERT INTO category VALUES ('CT01','Electronics');
+INSERT INTO category VALUES ('CT02','Clothing');
+INSERT INTO category VALUES ('CT03','Books');
+INSERT INTO category VALUES ('CT04','Home');
+INSERT INTO category VALUES ('CT05','Sports');
+
+-- 3. PRODUCT Table Data
+INSERT INTO product VALUES ('PR01','Laptop','CT01',50000,20);
+INSERT INTO product VALUES ('PR02','Mobile','CT01',25000,40);
+INSERT INTO product VALUES ('PR03','Headphones','CT01',1500,100);
+INSERT INTO product VALUES ('PR04','Television','CT01',42000,15);
+INSERT INTO product VALUES ('PR05','Shirt','CT02',1200,80);
+INSERT INTO product VALUES ('PR06','Jeans','CT02',1800,60);
+INSERT INTO product VALUES ('PR07','Jacket','CT02',3200,30);
+INSERT INTO product VALUES ('PR08','SQL Book','CT03',450,50);
+INSERT INTO product VALUES ('PR09','Java Book','CT03',550,45);
+INSERT INTO product VALUES ('PR10','Chair','CT04',3500,25);
+INSERT INTO product VALUES ('PR11','Table','CT04',7000,15);
+INSERT INTO product VALUES ('PR12','Cricket Bat','CT05',2500,35);
+INSERT INTO product VALUES ('PR13','Football','CT05',1200,40);
+INSERT INTO product VALUES ('PR14','Tennis Racket','CT05',4500,20);
+INSERT INTO product VALUES ('PR15','Smart Watch','CT01',8000,18);
+
+
+-- 4. ORDERS Table Data
+INSERT INTO orders VALUES ('O01','C01','2023-07-05',51200);
+INSERT INTO orders VALUES ('O02','C02','2023-07-10',26800);
+INSERT INTO orders VALUES ('O03','C03','2023-07-15',4950);
+INSERT INTO orders VALUES ('O04','C01','2023-07-20',7000);
+INSERT INTO orders VALUES ('O05','C04','2023-08-02',10000);
+INSERT INTO orders VALUES ('O06','C05','2023-08-05',57000);
+INSERT INTO orders VALUES ('O07','C06','2023-08-08',3200);
+INSERT INTO orders VALUES ('O08','C07','2023-08-12',1800);
+INSERT INTO orders VALUES ('O09','C08','2023-08-15',2500);
+INSERT INTO orders VALUES ('O10','C02','2023-08-18',42000);
+INSERT INTO orders VALUES ('O11','C03','2023-08-22',8000);
+INSERT INTO orders VALUES ('O12','C10','2023-08-25',1200);
+
+
+-- 5. ORDER_ITEMS Table Data
+INSERT INTO order_items VALUES (1,'O01','PR01',1,50000);
+INSERT INTO order_items VALUES (2,'O01','PR05',1,1200);
+INSERT INTO order_items VALUES (3,'O02','PR02',1,25000);
+INSERT INTO order_items VALUES (4,'O02','PR06',1,1800);
+INSERT INTO order_items VALUES (5,'O03','PR03',3,1500);
+INSERT INTO order_items VALUES (6,'O03','PR08',1,450);
+INSERT INTO order_items VALUES (7,'O04','PR11',1,7000);
+INSERT INTO order_items VALUES (8,'O05','PR15',1,8000);
+INSERT INTO order_items VALUES (9,'O05','PR12',1,2500);
+INSERT INTO order_items VALUES (10,'O06','PR01',1,50000);
+INSERT INTO order_items VALUES (11,'O06','PR07',2,3200);
+INSERT INTO order_items VALUES (12,'O07','PR07',1,3200);
+INSERT INTO order_items VALUES (13,'O08','PR06',1,1800);
+INSERT INTO order_items VALUES (14,'O09','PR12',1,2500);
+INSERT INTO order_items VALUES (15,'O10','PR04',1,42000);
+INSERT INTO order_items VALUES (16,'O11','PR15',1,8000);
+INSERT INTO order_items VALUES (17,'O12','PR13',1,1200);
+INSERT INTO order_items VALUES (18,'O10','PR03',2,1500);
+INSERT INTO order_items VALUES (19,'O11','PR03',2,1500);
+INSERT INTO order_items VALUES (20,'O06','PR03',4,1500);
+INSERT INTO order_items VALUES (21,'O04','PR05',2,1200);
+INSERT INTO order_items VALUES (22,'O02','PR12',1,2500);
+INSERT INTO order_items VALUES (23,'O01','PR09',1,550);
+INSERT INTO order_items VALUES (24,'O07','PR10',1,3500);
+INSERT INTO order_items VALUES (25,'O09','PR05',3,1200);
+
+-- 6. INVOICE Table Data
+INSERT INTO invoice VALUES ('I01','O01',TO_DATE('2023-07-06','YYYY-MM-DD'),51200);
+INSERT INTO invoice VALUES ('I02','O02',TO_DATE('2023-07-11','YYYY-MM-DD'),26800);
+INSERT INTO invoice VALUES ('I03','O03',TO_DATE('2023-07-16','YYYY-MM-DD'),4950);
+INSERT INTO invoice VALUES ('I04','O04',TO_DATE('2023-07-21','YYYY-MM-DD'),7000);
+INSERT INTO invoice VALUES ('I05','O05',TO_DATE('2023-08-03','YYYY-MM-DD'),10000);
+INSERT INTO invoice VALUES ('I06','O06',TO_DATE('2023-08-06','YYYY-MM-DD'),57000);
+INSERT INTO invoice VALUES ('I07','O07',TO_DATE('2023-08-09','YYYY-MM-DD'),3200);
+INSERT INTO invoice VALUES ('I08','O08',TO_DATE('2023-08-13','YYYY-MM-DD'),1800);
+INSERT INTO invoice VALUES ('I09','O09',TO_DATE('2023-08-16','YYYY-MM-DD'),2500);
+INSERT INTO invoice VALUES ('I10','O10',TO_DATE('2023-08-19','YYYY-MM-DD'),42000);
+INSERT INTO invoice VALUES ('I11','O11',TO_DATE('2023-08-23','YYYY-MM-DD'),8000);
+INSERT INTO invoice VALUES ('I12','O12',TO_DATE('2023-08-26','YYYY-MM-DD'),1200);
+
+-- 7. PAYMENT Table Data
+INSERT INTO payment VALUES ('P01','I01',TO_DATE('2023-07-06','YYYY-MM-DD'),'UPI','SUCCESS');
+INSERT INTO payment VALUES ('P02','I02',TO_DATE('2023-07-11','YYYY-MM-DD'),'CARD','SUCCESS');
+INSERT INTO payment VALUES ('P03','I03',TO_DATE('2023-07-16','YYYY-MM-DD'),'NET BANKING','FAILED');
+INSERT INTO payment VALUES ('P04','I04',TO_DATE('2023-07-21','YYYY-MM-DD'),'UPI','SUCCESS');
+INSERT INTO payment VALUES ('P05','I05',TO_DATE('2023-08-03','YYYY-MM-DD'),'CARD','SUCCESS');
+INSERT INTO payment VALUES ('P06','I06',TO_DATE('2023-08-06','YYYY-MM-DD'),'UPI','FAILED');
+INSERT INTO payment VALUES ('P07','I07',TO_DATE('2023-08-09','YYYY-MM-DD'),'CARD','SUCCESS');
+INSERT INTO payment VALUES ('P08','I08',TO_DATE('2023-08-13','YYYY-MM-DD'),'UPI','SUCCESS');
+INSERT INTO payment VALUES ('P09','I09',TO_DATE('2023-08-16','YYYY-MM-DD'),'CASH','SUCCESS');
+INSERT INTO payment VALUES ('P10','I10',TO_DATE('2023-08-19','YYYY-MM-DD'),'UPI','SUCCESS');
+INSERT INTO payment VALUES ('P11','I11',TO_DATE('2023-08-23','YYYY-MM-DD'),'CARD','FAILED');
+INSERT INTO payment VALUES ('P12','I12',TO_DATE('2023-08-26','YYYY-MM-DD'),'UPI','SUCCESS');
+
+
+-- 1. Display all records from the CUSTOMER table. 
+select * from customer;
+
+-- 2. Find the first name and area of customer with cust_id = 'C03'. 
+select f_name, area from customer 
+where cust_id = 'c03';
+
+-- 3. List names and phone numbers of all customers. 
+select f_name,l_name,phone_no from customer;
+
+-- 4. Count the total number of customers. 
+select count(cust_id) from customer;
+
+-- 5. Find customers staying in area 'DA', 'MU', or 'GH'. 
+select f_name,l_name from customer where area IN ('DA' , 'MU' ,'GH');
+
+-- 6. Change the area of customer 'C01' to 'JK'. 
+UPDATE customer
+SET area = 'JK'
+WHERE cust_id = 'C01';
+
+-- 7. Find customers whose first name starts with the letter 'P'. 
+select f_name,l_name from customer where f_name like '%p%';
+
+-- 8. Find customers whose area has 'A' as the second character. 
+select f_name, l_name from customer where area like '%_A%';
+
+-- 9. Update the phone number of customer 'Rajesh' to 567889. 
+update customer 
+set phone_no = 567889
+where f_name = 'Rajesh';
+
+-- 10. Delete customer with cust_id = 'C09'. 
+delete from customer where cust_id = 'C09';
+
+-- Category & product table based
+
+-- 11. Display all product categories. 
+select category_name as categories from category;
+
+-- 12. List all products with price greater than 150.
+select product_id,product_name,price from product where price > 150;
+
+-- 13. Find products priced between 100 and 180. 
+select product_id,product_name,price from product where price > 100 AND price<180;
+
+-- 14. Display product name and price of all products. 
+select product_name, price from product;
+
+-- 15. Count the number of products in each category. 
+select product_name , count(product_name) from product group by product_name;
+
+-- 16. Find the maximum and minimum product price. 
+select max(price)from product ;
+select min(price)from product ;
+
+-- 17. Calculate the average price of all products. 
+select avg(price) as avg_price from product;
+
+-- 18. Find products belonging to 'Electronics' or 'Clothing' category. 
+select * from 
+product as p join category as c 
+on p.category_id = c.category_id
+where c.category_name in ('Electronics','Clothing');
+
+-- 19. Increase the price of product 'Laptop' to 55000. 
+update product
+set price = 55000
+where product_name = 'Laptop';
+
+-- 20. List products sorted by product name in ascending order. 
+select * from product order by product_name asc;
+
+-- 21. Display all orders placed by customer 'C02'. 
+select * from orders as o 
+join customer as c
+on o.cust_id = c.cust_id
+where o.cust_id = 'C02';
+
+-- 22. Count total number of orders. 
+select count(order_id) as order_count from orders;
+
+-- 23. Find orders placed before August. 
+SELECT *
+FROM orders
+WHERE order_date < '2023-08-01';
+
+-- 24. Display order_id and order_date of all orders. 
+select order_id, order_date from orders;
+
+-- 25. Change the total amount of order 'O05' to 12000. 
+update orders
+set total_amount = 12000
+where order_id = 005;
+
+-- ORDER_ITEMS TABLE–Based 
+
+-- 26. Display all order items. 
+select * from order_items;
+
+-- 27. Find total quantity ordered for each product. 
+SELECT product_id, SUM(quantity) AS total_quantity
+FROM order_items
+GROUP BY product_id;
+
+-- 28. Find products ordered more than 3 times. 
+SELECT product_id, SUM(quantity) AS total_quantity
+FROM order_items where quantity>3
+GROUP BY product_id;
+
+-- 29. Calculate total price per order using order_items table. 
+SELECT product_id, SUM(price) 
+FROM order_items 
+GROUP BY product_id;
+
+-- 30. Find products that were never ordered. 
+select product_id from product where product_id not in ( select product_id from order_items);
+
+-- 31. Display all invoices. 
+select * from invoices;
