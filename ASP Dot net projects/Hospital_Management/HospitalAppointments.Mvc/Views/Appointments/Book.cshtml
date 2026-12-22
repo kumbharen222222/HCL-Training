@@ -1,0 +1,58 @@
+@model BookAppointmentViewModel
+@{ ViewData["Title"] = "Book appointment"; }
+
+<div class="page-head">
+    <div>
+        <h1>Book an appointment</h1>
+        <p class="subtitle">Choose a doctor, patient, future date, and 30-minute clinic slot</p>
+    </div>
+</div>
+
+<div class="card form-card booking-card">
+    <form method="post" asp-action="Book">
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <div class="form-grid">
+            <div class="field">
+                <label asp-for="DoctorId"></label>
+                <select asp-for="DoctorId" asp-items="Model.Doctors">
+                    <option value="">-- choose a doctor --</option>
+                </select>
+                <span asp-validation-for="DoctorId" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="PatientId"></label>
+                <select asp-for="PatientId" asp-items="Model.Patients">
+                    <option value="">-- choose a patient --</option>
+                </select>
+                <span asp-validation-for="PatientId" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Date"></label>
+                <input asp-for="Date" type="date" />
+                <span asp-validation-for="Date" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Time"></label>
+                <select asp-for="Time" asp-items="Model.TimeSlots">
+                    <option value="">-- choose a time --</option>
+                </select>
+                <span asp-validation-for="Time" class="field-error"></span>
+            </div>
+        </div>
+
+        <div class="field">
+            <label asp-for="Reason"></label>
+            <textarea asp-for="Reason" rows="3" placeholder="Brief reason for the consultation..."></textarea>
+            <span asp-validation-for="Reason" class="field-error"></span>
+        </div>
+
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-calendar-plus"></i> Book appointment</button>
+            <a class="btn btn-ghost" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>

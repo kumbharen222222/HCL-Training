@@ -1,0 +1,89 @@
+<!--
+  FILE: wwwroot/index.html
+  WHAT: The whole frontend: one page with two tabs, Tickets and Contacts.
+  WHY:  Kept as plain HTML + JavaScript so the focus stays on the microservices.
+        Every call goes to the gateway (/api/...), never to 5081 or 5082 directly.
+  LINKS: app.js does the work, style.css makes it look tidy.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>FreshDesk – Helpdesk</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>FreshDesk</h1>
+    <nav>
+      <button id="tab-tickets" class="tab active" onclick="showTab('tickets')">Tickets</button>
+      <button id="tab-contacts" class="tab" onclick="showTab('contacts')">Contacts</button>
+    </nav>
+  </header>
+
+  <p id="message"></p>
+
+  <!-- ===================== TICKETS ===================== -->
+  <section id="tickets">
+    <div class="toolbar">
+      <input id="ticket-search" placeholder="Search subject, description or contact…" oninput="loadTickets()">
+      <select id="ticket-status-filter" onchange="loadTickets()">
+        <option value="">All statuses</option>
+        <option>Open</option><option>Pending</option><option>Resolved</option><option>Closed</option>
+      </select>
+      <button onclick="newTicket()">+ New ticket</button>
+    </div>
+
+    <table>
+      <thead><tr><th>#</th><th>Subject</th><th>Contact</th><th>Status</th><th>Priority</th><th>Updated</th><th></th></tr></thead>
+      <tbody id="ticket-rows"></tbody>
+    </table>
+
+    <form id="ticket-form" class="card hidden" onsubmit="saveTicket(event)">
+      <h2 id="ticket-form-title">New ticket</h2>
+      <input type="hidden" id="ticket-id">
+      <label>Subject <input id="ticket-subject" required></label>
+      <label>Description <textarea id="ticket-description" rows="3"></textarea></label>
+      <label>Contact <select id="ticket-contact" required></select></label>
+      <label>Status
+        <select id="ticket-status"><option>Open</option><option>Pending</option><option>Resolved</option><option>Closed</option></select>
+      </label>
+      <label>Priority
+        <select id="ticket-priority"><option>Low</option><option selected>Medium</option><option>High</option><option>Urgent</option></select>
+      </label>
+      <div class="buttons">
+        <button type="submit">Save</button>
+        <button type="button" class="secondary" onclick="hide('ticket-form')">Cancel</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ===================== CONTACTS ===================== -->
+  <section id="contacts" class="hidden">
+    <div class="toolbar">
+      <input id="contact-search" placeholder="Search name, email or company…" oninput="loadContacts()">
+      <button onclick="newContact()">+ New contact</button>
+    </div>
+
+    <table>
+      <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Company</th><th></th></tr></thead>
+      <tbody id="contact-rows"></tbody>
+    </table>
+
+    <form id="contact-form" class="card hidden" onsubmit="saveContact(event)">
+      <h2 id="contact-form-title">New contact</h2>
+      <input type="hidden" id="contact-id">
+      <label>Name <input id="contact-name" required></label>
+      <label>Email <input id="contact-email" type="email" required></label>
+      <label>Phone <input id="contact-phone"></label>
+      <label>Company <input id="contact-company"></label>
+      <div class="buttons">
+        <button type="submit">Save</button>
+        <button type="button" class="secondary" onclick="hide('contact-form')">Cancel</button>
+      </div>
+    </form>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>

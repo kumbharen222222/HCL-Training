@@ -1,0 +1,37 @@
+/* FILE: wwwroot/style.css - simple, clean look. Nothing to learn here. */
+body { font-family: Segoe UI, Arial, sans-serif; margin: 0; background: #f4f6f9; color: #1d2939; }
+header { background: #0b2338; color: #fff; padding: 12px 24px; display: flex; align-items: center; gap: 32px; }
+header h1 { margin: 0; font-size: 22px; }
+nav { display: flex; gap: 8px; }
+section { padding: 16px 24px; }
+.hidden { display: none !important; }
+
+button { background: #1f883d; color: #fff; border: 0; border-radius: 6px; padding: 7px 14px; cursor: pointer; font-size: 14px; }
+button.secondary { background: #8a94a6; }
+button.danger { background: #c62828; }
+.tab { background: transparent; border: 1px solid #ffffff55; }
+.tab.active { background: #fff; color: #0b2338; }
+
+.toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+.toolbar input { flex: 1; }
+input, select, textarea { padding: 7px 10px; border: 1px solid #c8cfdb; border-radius: 6px; font: inherit; }
+
+table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid #eef1f5; vertical-align: top; }
+th { background: #eef1f5; font-size: 13px; }
+td.actions { white-space: nowrap; }
+td.actions button { padding: 4px 10px; font-size: 13px; }
+
+.badge { padding: 2px 8px; border-radius: 10px; font-size: 12px; background: #e0e4ea; }
+.badge.Open { background: #d8e6fd; } .badge.Pending { background: #fde9d2; }
+.badge.Resolved { background: #d6f0dc; } .badge.Closed { background: #e0e4ea; }
+
+.card { background: #fff; padding: 16px 20px; margin-top: 16px; border-radius: 8px; max-width: 520px;
+        display: flex; flex-direction: column; gap: 10px; box-shadow: 0 1px 4px #0002; }
+.card h2 { margin: 0 0 4px; font-size: 18px; }
+.card label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.buttons { display: flex; gap: 8px; }
+
+#message { margin: 0; padding: 0 24px; min-height: 0; }
+#message.error { background: #fde4e4; color: #c62828; padding: 8px 24px; }
+#message.ok { background: #d6f0dc; color: #1f883d; padding: 8px 24px; }

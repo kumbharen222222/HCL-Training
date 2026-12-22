@@ -1,0 +1,64 @@
+@model Appointment
+@{
+    ViewData["Title"] = $"Appointment #{Model.Id}";
+    var next = (List<AppointmentStatus>)ViewBag.NextSteps;
+}
+
+<div class="page-head">
+    <div class="title-with-badge">
+        <h1>Appointment #@Model.Id</h1>
+        <partial name="_StatusBadge" model="Model.Status" />
+    </div>
+    <a class="btn btn-ghost" asp-action="Index">← Back to all appointments</a>
+</div>
+
+<div class="details-layout">
+    <div class="card">
+        <h2>Visit details</h2>
+        <dl class="details-list">
+            <dt>When</dt>
+            <dd>@Model.AppointmentTime.ToString("dddd, dd MMM yyyy, hh:mm tt")</dd>
+
+            <dt>Doctor</dt>
+            <dd><strong>@Model.Doctor?.Name</strong> (@Model.Doctor?.Specialization)</dd>
+
+            <dt>Patient</dt>
+            <dd><strong>@Model.Patient?.Name</strong> · age @Model.Patient?.Age · @Model.Patient?.Phone</dd>
+
+            <dt>Reason</dt>
+            <dd>@Model.Reason</dd>
+
+            <dt>Fee</dt>
+            <dd class="strong">₹@Model.Fee.ToString("N2")</dd>
+
+            <dt>Booked on</dt>
+            <dd>@Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</dd>
+        </dl>
+    </div>
+
+    <div class="card status-card">
+        <h2>Change status</h2>
+        @if (next.Count == 0)
+        {
+            <p class="final-note">This appointment is <b>@Model.Status</b>. That is a final step, so it can't change any more.</p>
+        }
+        else
+        {
+            <p class="subtitle">Move this appointment to its next stage:</p>
+            <form method="post" asp-action="UpdateStatus" asp-route-id="@Model.Id" class="status-actions">
+                @foreach (var s in next)
+                {
+                    var btnClass = s == AppointmentStatus.Cancelled ? "btn btn-danger-ghost" : "btn btn-primary";
+                    var icon = s switch
+                    {
+                        AppointmentStatus.Confirmed => "bi-check2-circle",
+                        AppointmentStatus.Completed => "bi-patch-check-fill",
+                        AppointmentStatus.Cancelled => "bi-x-circle",
+                        _ => "bi-arrow-right"
+                    };
+                    <button class="@btnClass" type="submit" name="newStatus" value="@s"><i class="bi @icon"></i> Mark as @s</button>
+                }
+            </form>
+        }
+    </div>
+</div>

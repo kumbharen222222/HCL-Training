@@ -1,0 +1,39 @@
+@model List<Doctor>
+@{ ViewData["Title"] = "Doctors"; }
+
+<div class="page-head">
+    <div>
+        <h1>Doctors</h1>
+        <p class="subtitle">Manage clinic doctors and consultation fees</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create"><i class="bi bi-person-plus-fill"></i> Add doctor</a>
+</div>
+
+<div class="card">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Specialization</th>
+                    <th class="num">Fee</th>
+                    <th class="actions"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var d in Model)
+                {
+                    <tr>
+                        <td class="strong">@d.Name</td>
+                        <td>@d.Specialization</td>
+                        <td class="num">₹@d.Fee.ToString("N2")</td>
+                        <td class="actions">
+                            <a class="btn btn-sm btn-ghost" asp-action="Edit" asp-route-id="@d.Id"><i class="bi bi-pencil-square"></i> Edit</a>
+                            <a class="btn btn-sm btn-danger-ghost" asp-action="Delete" asp-route-id="@d.Id"><i class="bi bi-trash3"></i> Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

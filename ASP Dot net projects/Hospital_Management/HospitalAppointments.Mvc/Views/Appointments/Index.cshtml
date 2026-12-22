@@ -1,0 +1,103 @@
+@model List<Appointment>
+@{
+    ViewData["Title"] = "Appointments";
+    var active = ViewBag.ActiveStatus as AppointmentStatus?;
+    var allStatuses = Enum.GetValues<AppointmentStatus>();
+}
+
+<div class="page-head">
+    <div>
+        <h1>Appointments</h1>
+        <p class="subtitle">Browse, filter, and manage scheduled visits</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Book"><i class="bi bi-calendar-plus-fill"></i> Book appointment</a>
+</div>
+
+<nav class="filters">
+    <a class="@(active is null ? "on" : "")" asp-action="Index"><i class="bi bi-grid"></i> All</a>
+    @foreach (var s in allStatuses)
+    {
+        var icon = s switch
+        {
+            AppointmentStatus.Booked => "bi-clock",
+            AppointmentStatus.Confirmed => "bi-check2-circle",
+            AppointmentStatus.Completed => "bi-patch-check-fill",
+            AppointmentStatus.Cancelled => "bi-x-circle",
+            _ => "bi-dot"
+        };
+        <a class="@(active == s ? "on" : "")" asp-action="Index" asp-route-status="@s"><i class="bi @icon"></i> @s</a>
+    }
+</nav>
+
+<div class="card">
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">
+            <i class="bi bi-calendar2-x"></i>
+            <p>No appointments here.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>When</th>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Status</th>
+                        <th class="num">Fee</th>
+                        <th class="actions">Change Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model)
+                    {
+                        var nextSteps = a.Status switch
+                        {
+                            AppointmentStatus.Booked => new[] { AppointmentStatus.Confirmed, AppointmentStatus.Cancelled },
+                            AppointmentStatus.Confirmed => new[] { AppointmentStatus.Completed, AppointmentStatus.Cancelled },
+                            _ => Array.Empty<AppointmentStatus>()
+                        };
+                        <tr>
+                            <td><a class="id-link" asp-action="Details" asp-route-id="@a.Id">#@a.Id</a></td>
+                            <td>@a.AppointmentTime.ToString("dd MMM yyyy, hh:mm tt")</td>
+                            <td class="strong">@a.Patient?.Name</td>
+                            <td>@a.Doctor?.Name</td>
+                            <td><partial name="_StatusBadge" model="a.Status" /></td>
+                            <td class="num">₹@a.Fee.ToString("N2")</td>
+                            <td class="actions">
+                                @if (nextSteps.Length > 0)
+                                {
+                                    <form method="post" asp-action="UpdateStatus" asp-route-id="@a.Id" class="inline-status-form">
+                                        <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                                        @foreach (var s in nextSteps)
+                                        {
+                                            var cls = s == AppointmentStatus.Cancelled ? "btn btn-xs btn-danger-ghost" : "btn btn-xs btn-primary";
+                                            var icon = s switch
+                                            {
+                                                AppointmentStatus.Confirmed => "bi-check2-circle",
+                                                AppointmentStatus.Completed => "bi-patch-check-fill",
+                                                AppointmentStatus.Cancelled => "bi-x-circle",
+                                                _ => "bi-arrow-right"
+                                            };
+                                            <button type="submit" name="newStatus" value="@s" class="@cls" title="Mark as @s">
+                                                <i class="bi @icon"></i> @s
+                                            </button>
+                                        }
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="muted-text">Final</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

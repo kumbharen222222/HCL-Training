@@ -1,0 +1,30 @@
+<nav aria-label="Main navigation">
+  <a routerLink="/" class="brand">FreshDesk</a>
+
+  @if (api.role() === 'Customer') {
+    <a routerLink="/my-tickets" routerLinkActive="active">My tickets</a>
+  }
+
+  @if (api.isStaff()) {
+    <a routerLink="/agent/tickets" routerLinkActive="active">Tickets</a>
+    <a routerLink="/agent/contacts" routerLinkActive="active">Contacts</a>
+  }
+
+  @if (api.role() === 'Admin') {
+    <a routerLink="/admin/users" routerLinkActive="active">Users</a>
+  }
+
+  <span class="right">
+    @if (api.user(); as user) {
+      <span>{{ user.name }} <span class="role">{{ user.role }}</span></span>
+      <button class="light" type="button" (click)="logout()">Logout</button>
+    } @else {
+      <a routerLink="/login" routerLinkActive="active">Login</a>
+      <a routerLink="/signup" routerLinkActive="active">Sign up</a>
+    }
+  </span>
+</nav>
+
+<main>
+  <router-outlet />
+</main>

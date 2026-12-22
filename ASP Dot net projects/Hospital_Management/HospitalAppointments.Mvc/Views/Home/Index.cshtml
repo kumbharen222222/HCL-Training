@@ -1,0 +1,123 @@
+﻿@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Dashboard</h1>
+        <p class="subtitle">Clinic overview and latest appointments</p>
+    </div>
+    <a class="btn btn-primary" asp-controller="Appointments" asp-action="Book">
+        <i class="bi bi-plus-lg"></i> Book appointment
+    </a>
+</div>
+
+<section class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon teal"><i class="bi bi-heart-pulse"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">@Model.DoctorCount</div>
+            <span>Doctors</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon blue"><i class="bi bi-people"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">@Model.PatientCount</div>
+            <span>Patients</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon amber"><i class="bi bi-calendar-event"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">@Model.TodayCount</div>
+            <span>Appointments today</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon emerald"><i class="bi bi-currency-rupee"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">₹@Model.FeesCollected.ToString("N2")</div>
+            <span>Fees collected</span>
+        </div>
+    </div>
+</section>
+
+<div class="card">
+    <div class="card-head">
+        <h2>Newest appointments</h2>
+        <a class="link-subtle" asp-controller="Appointments" asp-action="Index">View all →</a>
+    </div>
+
+    @if (Model.RecentAppointments.Count == 0)
+    {
+        <div class="empty-state">
+            <i class="bi bi-calendar2-x"></i>
+            <p>No appointments yet. <a asp-controller="Appointments" asp-action="Book">Book the first one</a>.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>When</th>
+                        <th>Status</th>
+                        <th class="num">Fee</th>
+                        <th class="actions">Change Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.RecentAppointments)
+                    {
+                        var nextSteps = a.Status switch
+                        {
+                            AppointmentStatus.Booked => new[] { AppointmentStatus.Confirmed, AppointmentStatus.Cancelled },
+                            AppointmentStatus.Confirmed => new[] { AppointmentStatus.Completed, AppointmentStatus.Cancelled },
+                            _ => Array.Empty<AppointmentStatus>()
+                        };
+                        <tr>
+                            <td><a class="id-link" asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id">#@a.Id</a></td>
+                            <td>@a.Patient?.Name</td>
+                            <td>@a.Doctor?.Name</td>
+                            <td>@a.AppointmentTime.ToString("dd MMM yyyy, hh:mm tt")</td>
+                            <td><partial name="_StatusBadge" model="a.Status" /></td>
+                            <td class="num">₹@a.Fee.ToString("N2")</td>
+                            <td class="actions">
+                                @if (nextSteps.Length > 0)
+                                {
+                                    <form method="post" asp-controller="Appointments" asp-action="UpdateStatus" asp-route-id="@a.Id" class="inline-status-form">
+                                        <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                                        @foreach (var s in nextSteps)
+                                        {
+                                            var cls = s == AppointmentStatus.Cancelled ? "btn btn-xs btn-danger-ghost" : "btn btn-xs btn-primary";
+                                            var icon = s switch
+                                            {
+                                                AppointmentStatus.Confirmed => "bi-check2-circle",
+                                                AppointmentStatus.Completed => "bi-patch-check-fill",
+                                                AppointmentStatus.Cancelled => "bi-x-circle",
+                                                _ => "bi-arrow-right"
+                                            };
+                                            <button type="submit" name="newStatus" value="@s" class="@cls" title="Mark as @s">
+                                                <i class="bi @icon"></i> @s
+                                            </button>
+                                        }
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="muted-text">Final</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
