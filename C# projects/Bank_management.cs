@@ -1,405 +1,302 @@
 using System;
+using System.Globalization;
 
-class bankAccount
+abstract class BankAccount
 {
-    int cust_id;
-    string cust_name;
-    string city;
-    int accountNo;
-    int balance;
-
-    public void inputData(int cust_id, string cust_name, string city, int accountNo, int balance)
+    protected BankAccount(int customerId, string customerName, string city,
+        string accountNumber, decimal openingBalance)
     {
-        this.cust_id = cust_id;
-        this.cust_name = cust_name;
-        this.city = city;
-        this.accountNo = accountNo;
-        this.balance = balance;
+        CustomerId = customerId;
+        CustomerName = customerName;
+        City = city;
+        AccountNumber = accountNumber;
+        Balance = openingBalance;
     }
 
-    public void displayData()
-    {
-        Console.WriteLine("\nCustomer Details");
-        Console.WriteLine("ID: " + cust_id);
-        Console.WriteLine("Name: " + cust_name);
-        Console.WriteLine("City: " + city);
-        Console.WriteLine("Account Number: " + accountNo);
-        Console.WriteLine("Balance: " + balance);
-    }
+    public int CustomerId { get; private set; }
+    public string CustomerName { get; private set; }
+    public string City { get; private set; }
+    public string AccountNumber { get; private set; }
+    public decimal Balance { get; private set; }
+    public abstract decimal InterestRate { get; }
+    public abstract string AccountType { get; }
 
-    public void deposit()
-    {
-        Console.Write("Enter amount to deposit: ");
-        int amount = int.Parse(Console.ReadLine());
-
-        balance += amount;
-
-        Console.WriteLine("Amount deposited successfully.");
-        Console.WriteLine("Current Balance: " + balance);
-    }
-
-    public virtual void withdraw()
-    {
-        Console.Write("Enter amount to withdraw: ");
-        int amount = int.Parse(Console.ReadLine());
-
-        if (amount <= balance)
-        {
-            balance -= amount;
-            Console.WriteLine("Amount withdrawn successfully.");
-            Console.WriteLine("Current Balance: " + balance);
-        }
-        else
-        {
-            Console.WriteLine("Insufficient Balance.");
-        }
-    }
-}
-
-class savingAccount : bankAccount
-{
-    public override void withdraw()
-    {
-        base.withdraw();
-    }
-}
-
-class program
-{
-    public static void Main()
-    {
-        int choice;
-
-        bankAccount acc = new bankAccount();
-
-        do
-        {
-            Console.WriteLine("\n========== MENU ==========");
-            Console.WriteLine("1. Enter Customer Detail");
-            Console.WriteLine("2. Show Customer Detail");
-            Console.WriteLine("3. Deposit Amount");
-            Console.WriteLine("4. Withdraw Amount");
-            Console.WriteLine("5. Exit");
-            Console.WriteLine("==========================");
-            Console.Write("Enter Choice: ");
-
-            choice = int.Parse(Console.ReadLine());
-
-            switch (choice)
-            {
-                case 1:
-                    Console.WriteLine("\nEnter Customer Details");
-
-                    Console.Write("ID: ");
-                    int id = int.Parse(Console.ReadLine());
-
-                    Console.Write("Name: ");
-                    string name = Console.ReadLine();
-
-                    Console.Write("City: ");
-                    string city = Console.ReadLine();
-
-                    Console.Write("Account No: ");
-                    int accNo = int.Parse(Console.ReadLine());
-
-                    Console.Write("Balance: ");
-                    int balance = int.Parse(Console.ReadLine());
-
-                    acc.inputData(id, name, city, accNo, balance);
-
-                    Console.WriteLine("Customer details saved successfully.");
-                    break;
-
-                case 2:
-                    acc.displayData();
-                    break;
-
-                case 3:
-                    acc.deposit();
-                    break;
-
-                case 4:
-                    acc.withdraw();
-                    break;
-
-                case 5:
-                    Console.WriteLine("Thank You!");
-                    break;
-
-                default:
-                    Console.WriteLine("Invalid Choice");
-                    break;
-            }
-
-        } while (choice != 5);
-    }
-}
-
-
-2.
-
-using System;
-
-abstract class bankAccount
-{
-    protected int cust_id;
-    protected string cust_name;
-    protected string city;
-    protected int accountNo;
-    protected int balance;
-
-    public void inputData(int cust_id, string cust_name, string city,
-                          int accountNo, int balance)
-    {
-        this.cust_id = cust_id;
-        this.cust_name = cust_name;
-        this.city = city;
-        this.accountNo = accountNo;
-        this.balance = balance;
-    }
-
-    public void displayData()
+    public void DisplayDetails()
     {
         Console.WriteLine("\n----- Customer Details -----");
-        Console.WriteLine("ID: " + cust_id);
-        Console.WriteLine("Name: " + cust_name);
-        Console.WriteLine("City: " + city);
-        Console.WriteLine("Account Number: " + accountNo);
-        Console.WriteLine("Balance: " + balance);
+        Console.WriteLine("Account Type: " + AccountType);
+        Console.WriteLine("ID: " + CustomerId);
+        Console.WriteLine("Name: " + CustomerName);
+        Console.WriteLine("City: " + City);
+        Console.WriteLine("Account Number: " + AccountNumber);
+        Console.WriteLine("Balance: " + FormatMoney(Balance));
     }
 
-    public abstract void deposit();
-    public abstract void withdraw();
-}
-
-class savingAccount : bankAccount
-{
-    public override void deposit()
+    public void Deposit(decimal amount)
     {
-        Console.Write("Enter amount to deposit: ");
-        int amount = int.Parse(Console.ReadLine());
-
-        balance += amount;
-
-        Console.WriteLine("Amount deposited successfully.");
-        Console.WriteLine("Current Balance: " + balance);
+        ValidatePositiveAmount(amount);
+        Balance = checked(Balance + amount);
     }
 
-    public override void withdraw()
+    public abstract void Withdraw(decimal amount);
+
+    public decimal ApplyInterest()
     {
-        Console.Write("Enter amount to withdraw: ");
-        int amount = int.Parse(Console.ReadLine());
-
-        if (amount <= balance)
-        {
-            balance -= amount;
-
-            Console.WriteLine("Withdrawal from Saving Account successful.");
-            Console.WriteLine("Current Balance: " + balance);
-        }
-        else
-        {
-            Console.WriteLine("Insufficient Balance.");
-        }
-    }
-}
-
-class currentAccount : bankAccount
-{
-    public override void deposit()
-    {
-        Console.Write("Enter amount to deposit: ");
-        int amount = int.Parse(Console.ReadLine());
-
-        balance += amount;
-
-        Console.WriteLine("Amount deposited successfully.");
-        Console.WriteLine("Current Balance: " + balance);
+        decimal interest = checked(Balance * InterestRate);
+        Balance = checked(Balance + interest);
+        return interest;
     }
 
-    public override void withdraw()
+    protected void ReduceBalance(decimal amount)
     {
-        Console.Write("Enter amount to withdraw: ");
-        int amount = int.Parse(Console.ReadLine());
+        Balance = checked(Balance - amount);
+    }
 
-        if (amount <= balance + 5000)
+    protected static void ValidatePositiveAmount(decimal amount)
+    {
+        if (amount <= 0)
         {
-            balance -= amount;
+            throw new ArgumentOutOfRangeException(
+                "amount", "Amount must be greater than zero.");
+        }
+    }
 
-            Console.WriteLine("Withdrawal from Current Account successful.");
-            Console.WriteLine("Current Balance: " + balance);
-            Console.WriteLine("Overdraft Facility Available: Rs.5000");
-        }
-        else
-        {
-            Console.WriteLine("Overdraft limit exceeded.");
-        }
+    protected static string FormatMoney(decimal amount)
+    {
+        return "Rs. " + amount.ToString("0.00", CultureInfo.CurrentCulture);
     }
 }
 
-class Interest1 : savingAccount
+sealed class SavingAccount : BankAccount
 {
-    public void calculateInterest()
+    public SavingAccount(int customerId, string customerName, string city,
+        string accountNumber, decimal openingBalance)
+        : base(customerId, customerName, city, accountNumber, openingBalance)
     {
-        double interest = balance * 0.04;
+    }
 
-        Console.WriteLine("Interest Rate : 4%");
-        Console.WriteLine("Interest Amount : " + interest);
-        Console.WriteLine("Balance After Interest : " + (balance + interest));
+    public override decimal InterestRate
+    {
+        get { return 0.04m; }
+    }
+
+    public override string AccountType
+    {
+        get { return "Saving Account"; }
+    }
+
+    public override void Withdraw(decimal amount)
+    {
+        ValidatePositiveAmount(amount);
+        if (amount > Balance)
+        {
+            throw new InvalidOperationException("Insufficient balance.");
+        }
+
+        ReduceBalance(amount);
     }
 }
 
-class Interest2 : currentAccount
+sealed class CurrentAccount : BankAccount
 {
-    public void calculateInterest()
-    {
-        double interest = balance * 0.02;
+    private const decimal OverdraftLimit = 5000m;
 
-        Console.WriteLine("Interest Rate : 2%");
-        Console.WriteLine("Interest Amount : " + interest);
-        Console.WriteLine("Balance After Interest : " + (balance + interest));
+    public CurrentAccount(int customerId, string customerName, string city,
+        string accountNumber, decimal openingBalance)
+        : base(customerId, customerName, city, accountNumber, openingBalance)
+    {
+    }
+
+    public override decimal InterestRate
+    {
+        get { return 0.02m; }
+    }
+
+    public override string AccountType
+    {
+        get { return "Current Account"; }
+    }
+
+    public override void Withdraw(decimal amount)
+    {
+        ValidatePositiveAmount(amount);
+        if (amount > Balance + OverdraftLimit)
+        {
+            throw new InvalidOperationException(
+                "Withdrawal exceeds the Rs. 5000 overdraft limit.");
+        }
+
+        ReduceBalance(amount);
     }
 }
 
 class Program
 {
-    public static void Main()
+    private static void Main()
     {
-        int choice;
-        int accountType;
+        try
+        {
+            BankAccount account = CreateAccount();
+            RunMenu(account);
+        }
+        catch (EndOfStreamException)
+        {
+            Console.WriteLine("\nInput ended. Exiting.");
+        }
+    }
 
+    private static BankAccount CreateAccount()
+    {
         Console.WriteLine("Select Account Type");
         Console.WriteLine("1. Saving Account");
         Console.WriteLine("2. Current Account");
-        Console.Write("Enter Choice: ");
+        int accountType = ReadInteger("Enter Choice: ", 1, 2);
 
-        accountType = int.Parse(Console.ReadLine());
+        int customerId = ReadInteger("ID: ", 1, int.MaxValue);
+        string customerName = ReadRequiredText("Name: ");
+        string city = ReadRequiredText("City: ");
+        string accountNumber = ReadRequiredText("Account No: ");
+        decimal openingBalance = ReadDecimal("Opening Balance: ", 0m);
 
         if (accountType == 1)
         {
-            Interest1 acc = new Interest1();
-
-            Console.Write("ID: ");
-            int id = int.Parse(Console.ReadLine());
-
-            Console.Write("Name: ");
-            string name = Console.ReadLine();
-
-            Console.Write("City: ");
-            string city = Console.ReadLine();
-
-            Console.Write("Account No: ");
-            int accNo = int.Parse(Console.ReadLine());
-
-            Console.Write("Balance: ");
-            int bal = int.Parse(Console.ReadLine());
-
-            acc.inputData(id, name, city, accNo, bal);
-
-            do
-            {
-                Console.WriteLine("\n========== MENU ==========");
-                Console.WriteLine("1. Show Customer Detail");
-                Console.WriteLine("2. Deposit Amount");
-                Console.WriteLine("3. Withdraw Amount");
-                Console.WriteLine("4. Calculate Interest");
-                Console.WriteLine("5. Exit");
-                Console.Write("Enter Choice: ");
-
-                choice = int.Parse(Console.ReadLine());
-
-                switch (choice)
-                {
-                    case 1:
-                        acc.displayData();
-                        break;
-
-                    case 2:
-                        acc.deposit();
-                        break;
-
-                    case 3:
-                        acc.withdraw();
-                        break;
-
-                    case 4:
-                        acc.calculateInterest();
-                        break;
-
-                    case 5:
-                        Console.WriteLine("Thank You!");
-                        break;
-
-                    default:
-                        Console.WriteLine("Invalid Choice");
-                        break;
-                }
-
-            } while (choice != 5);
+            return new SavingAccount(
+                customerId, customerName, city, accountNumber, openingBalance);
         }
-        else
+
+        return new CurrentAccount(
+            customerId, customerName, city, accountNumber, openingBalance);
+    }
+
+    private static void RunMenu(BankAccount account)
+    {
+        bool running = true;
+        while (running)
         {
-            Interest2 acc = new Interest2();
+            Console.WriteLine("\n========== MENU ==========");
+            Console.WriteLine("1. Show Customer Details");
+            Console.WriteLine("2. Deposit Amount");
+            Console.WriteLine("3. Withdraw Amount");
+            Console.WriteLine("4. Apply Interest");
+            Console.WriteLine("5. Exit");
 
-            Console.Write("ID: ");
-            int id = int.Parse(Console.ReadLine());
-
-            Console.Write("Name: ");
-            string name = Console.ReadLine();
-
-            Console.Write("City: ");
-            string city = Console.ReadLine();
-
-            Console.Write("Account No: ");
-            int accNo = int.Parse(Console.ReadLine());
-
-            Console.Write("Balance: ");
-            int bal = int.Parse(Console.ReadLine());
-
-            acc.inputData(id, name, city, accNo, bal);
-
-            do
+            int choice = ReadInteger("Enter Choice: ", 1, 5);
+            try
             {
-                Console.WriteLine("\n========== MENU ==========");
-                Console.WriteLine("1. Show Customer Detail");
-                Console.WriteLine("2. Deposit Amount");
-                Console.WriteLine("3. Withdraw Amount");
-                Console.WriteLine("4. Calculate Interest");
-                Console.WriteLine("5. Exit");
-                Console.Write("Enter Choice: ");
-
-                choice = int.Parse(Console.ReadLine());
-
                 switch (choice)
                 {
                     case 1:
-                        acc.displayData();
+                        account.DisplayDetails();
                         break;
-
                     case 2:
-                        acc.deposit();
+                        account.Deposit(ReadPositiveDecimal("Enter amount to deposit: "));
+                        Console.WriteLine("Deposit successful.");
+                        Console.WriteLine("Current Balance: " + FormatMoney(account.Balance));
                         break;
-
                     case 3:
-                        acc.withdraw();
+                        account.Withdraw(ReadPositiveDecimal("Enter amount to withdraw: "));
+                        Console.WriteLine("Withdrawal successful.");
+                        Console.WriteLine("Current Balance: " + FormatMoney(account.Balance));
                         break;
-
                     case 4:
-                        acc.calculateInterest();
+                        decimal interest = account.ApplyInterest();
+                        Console.WriteLine("Interest credited: " + FormatMoney(interest));
+                        Console.WriteLine("Current Balance: " + FormatMoney(account.Balance));
                         break;
-
                     case 5:
-                        Console.WriteLine("Thank You!");
-                        break;
-
-                    default:
-                        Console.WriteLine("Invalid Choice");
+                        Console.WriteLine("Thank you!");
+                        running = false;
                         break;
                 }
-
-            } while (choice != 5);
+            }
+            catch (InvalidOperationException exception)
+            {
+                Console.WriteLine(exception.Message);
+            }
+            catch (OverflowException)
+            {
+                Console.WriteLine("The amount is too large to process.");
+            }
         }
     }
+
+    private static int ReadInteger(string prompt, int minimum, int maximum)
+    {
+        while (true)
+        {
+            Console.Write(prompt);
+            string input = ReadLine();
+            int value;
+            if (int.TryParse(input, out value) && value >= minimum && value <= maximum)
+            {
+                return value;
+            }
+
+            Console.WriteLine("Enter a whole number between "
+                + minimum + " and " + maximum + ".");
+        }
+    }
+
+    private static decimal ReadDecimal(string prompt, decimal minimum)
+    {
+        while (true)
+        {
+            Console.Write(prompt);
+            string input = ReadLine();
+            decimal value;
+            if (decimal.TryParse(input, NumberStyles.Number,
+                CultureInfo.CurrentCulture, out value) && value >= minimum)
+            {
+                return value;
+            }
+
+            Console.WriteLine("Enter a valid amount of at least "
+                + minimum.ToString("0.00", CultureInfo.CurrentCulture) + ".");
+        }
+    }
+
+    private static decimal ReadPositiveDecimal(string prompt)
+    {
+        while (true)
+        {
+            decimal amount = ReadDecimal(prompt, 0m);
+            if (amount > 0m)
+            {
+                return amount;
+            }
+
+            Console.WriteLine("Amount must be greater than zero.");
+        }
+    }
+
+    private static string ReadRequiredText(string prompt)
+    {
+        while (true)
+        {
+            Console.Write(prompt);
+            string input = ReadLine();
+            if (!string.IsNullOrWhiteSpace(input))
+            {
+                return input.Trim();
+            }
+
+            Console.WriteLine("This value cannot be empty.");
+        }
+    }
+
+    private static string ReadLine()
+    {
+        string input = Console.ReadLine();
+        if (input == null)
+        {
+            throw new EndOfStreamException();
+        }
+
+        return input;
+    }
+
+    private static string FormatMoney(decimal amount)
+    {
+        return "Rs. " + amount.ToString("0.00", CultureInfo.CurrentCulture);
+    }
 }
-
-
